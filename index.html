@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Happy New Year 2027 Heart Holding Teddy Bear</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body, html {
+            width: 100vw;
+            height: 100dvh;
+            background-color: #050505;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        #matrixCanvas {
+            z-index: 1;
+            opacity: 0.85;
+        }
+        #particleCanvas {
+            z-index: 2;
+        }
+
+        /* ==========================================
+           กล่องข้อความกระจกโปร่งแสงใต้ตุ๊กตาหมี
+           ========================================== */
+        #messageBox {
+            position: absolute;
+            top: 60.5dvh;
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            width: min(88vw, 660px);
+            background: rgba(25, 12, 20, 0.76);
+            border: 1.5px solid rgba(255, 182, 215, 0.68);
+            box-shadow: 0 0 24px rgba(255, 150, 200, 0.30), inset 0 0 14px rgba(255, 192, 220, 0.14);
+            border-radius: 16px;
+            padding: 11px 20px;
+            z-index: 6;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        #messageBox.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        #typedText {
+            color: #fff5fa;
+            font-size: clamp(11.5px, 2.85dvh, 15.5px);
+            line-height: 1.46;
+            text-shadow: 0 0 8px rgba(255, 160, 205, 0.6);
+            white-space: pre-line;
+            word-break: break-word;
+            width: 100%;
+        }
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background-color: #ffb8d9;
+            margin-left: 3px;
+            vertical-align: middle;
+            animation: blink 0.8s infinite;
+        }
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        /* ปุ่มควบคุมเสียงมุมบนขวา */
+        #musicBtn {
+            position: absolute;
+            top: max(14px, env(safe-area-inset-top));
+            right: max(18px, env(safe-area-inset-right));
+            z-index: 15;
+            background: rgba(255, 165, 205, 0.2);
+            color: #ffe6f2;
+            border: 1px solid rgba(255, 165, 205, 0.5);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        #musicBtn:hover, #musicBtn:active {
+            background: rgba(255, 165, 205, 0.38);
+        }
+
+        /* แถบแจ้งเตือนแตะเพื่อเปิดเสียงบนมือถือ */
+        #soundPrompt {
+            position: absolute;
+            top: max(14px, env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 15;
+            background: rgba(255, 145, 195, 0.28);
+            color: #fff5fa;
+            border: 1px solid rgba(255, 195, 225, 0.7);
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            box-shadow: 0 0 15px rgba(255, 145, 195, 0.35);
+            display: none;
+            animation: pulseGlow 1.8s infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.04); }
+        }
+
+        #replayBtn {
+            position: absolute;
+            bottom: max(16px, env(safe-area-inset-bottom));
+            right: max(20px, env(safe-area-inset-right));
+            z-index: 10;
+            background: rgba(255, 165, 205, 0.22);
+            color: #ffe6f2;
+            border: 1px solid rgba(255, 165, 205, 0.55);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            display: none;
+            transition: all 0.3s ease;
+        }
+        #replayBtn:hover, #replayBtn:active {
+            background: rgba(255, 165, 205, 0.38);
+        }
+
+        /* หน้าจอแนะนำให้หมุนเป็นแนวนอน */
+        #rotateNotice {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background-color: #050505;
+            color: #ffffff;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 24px;
+            gap: 16px;
+        }
+        .phone-icon {
+            width: 44px;
+            height: 76px;
+            border: 2.5px solid #ff9ec7;
+            border-radius: 8px;
+            position: relative;
+            animation: rotatePhone 2s ease-in-out infinite;
+        }
+        .phone-icon::after {
+            content: '';
+            width: 12px;
+            height: 2px;
+            background: #ff9ec7;
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        @keyframes rotatePhone {
+            0%, 20% { transform: rotate(0deg); }
+            50%, 80% { transform: rotate(-90deg); }
+            100% { transform: rotate(0deg); }
+        }
+        #rotateNotice p {
+            font-size: 16px;
+            color: #ffd6e8;
+            letter-spacing: 0.5px;
+        }
+
+        @media screen and (orientation: portrait) {
+            #rotateNotice {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="rotateNotice">
+        <div class="phone-icon"></div>
+        <p>กรุณาหมุนโทรศัพท์เป็นแนวนอน<br><span style="font-size: 13px; opacity: 0.7;">(Rotate your phone to landscape)</span></p>
+    </div>
+
+    <canvas id="matrixCanvas"></canvas>
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- ปุ่มเปิดเสียง & ปุ่มควบคุมเพลง -->
+    <button id="soundPrompt" onclick="enableMusicFromPrompt()">🎵 แตะเพื่อเปิดเสียงเพลงปีใหม่ ✨</button>
+    <button id="musicBtn" onclick="toggleMusic()">🎵 เปิดเพลง</button>
+
+    <!-- กล่องข้อความใต้ตุ๊กตาหมี -->
+    <div id="messageBox">
+        <div id="typedText"></div>
+    </div>
+
+    <button id="replayBtn" onclick="handleReplay()">เล่นอีกครั้ง ↻</button>
+
+    <script>
+        const matrixCanvas = document.getElementById('matrixCanvas');
+        const mCtx = matrixCanvas.getContext('2d');
+        const particleCanvas = document.getElementById('particleCanvas');
+        const pCtx = particleCanvas.getContext('2d');
+        const replayBtn = document.getElementById('replayBtn');
+        const messageBox = document.getElementById('messageBox');
+        const typedTextEl = document.getElementById('typedText');
+        const musicBtn = document.getElementById('musicBtn');
+        const soundPrompt = document.getElementById('soundPrompt');
+
+        let width, height;
+        let isMobile = false;
+        let hasStartedInLandscape = false;
+        let frameTime = 0;
+
+        let isBearActive = false;
+        let bearBuildProgress = 0;
+
+        // ==========================================
+        // 0. ระบบดนตรีกล่องดนตรีปีใหม่ (Auld Lang Syne Music Box - Web Audio API)
+        // ==========================================
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let isMusicMuted = false;
+        let musicLoopTimer = null;
+        let currentNoteIndex = 0;
+
+        const NOTES = {
+            C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+            C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+            C6: 1046.50, D6: 1174.66
+        };
+
+        const newYearMelody = [
+            { note: 'C5', bass: 'C4', dur: 0.36, bell: true },
+            { note: 'F5', bass: 'F4', dur: 0.54, bell: true },
+            { note: 'F5', bass: null, dur: 0.18, bell: false },
+            { note: 'F5', bass: 'A4', dur: 0.36, bell: false },
+            { note: 'A5', bass: null, dur: 0.36, bell: true },
+            { note: 'G5', bass: 'C4', dur: 0.54, bell: true },
+            { note: 'F5', bass: null, dur: 0.18, bell: false },
+            { note: 'G5', bass: 'E4', dur: 0.36, bell: false },
+            { note: 'A5', bass: null, dur: 0.36, bell: true },
+            { note: 'F5', bass: 'F4', dur: 0.54, bell: true },
+            { note: 'F5', bass: null, dur: 0.18, bell: false },
+            { note: 'A5', bass: 'A4', dur: 0.36, bell: false },
+            { note: 'C6', bass: 'F4', dur: 0.36, bell: true },
+            { note: 'D6', bass: 'B4', dur: 1.05, bell: true },
+
+            { note: 'D6', bass: 'B4', dur: 0.36, bell: true },
+            { note: 'C6', bass: 'F4', dur: 0.54, bell: true },
+            { note: 'A5', bass: null, dur: 0.18, bell: false },
+            { note: 'A5', bass: 'A4', dur: 0.36, bell: false },
+            { note: 'F5', bass: null, dur: 0.36, bell: true },
+            { note: 'G5', bass: 'C4', dur: 0.54, bell: true },
+            { note: 'F5', bass: null, dur: 0.18, bell: false },
+            { note: 'G5', bass: 'E4', dur: 0.36, bell: false },
+            { note: 'A5', bass: null, dur: 0.36, bell: true },
+            { note: 'F5', bass: 'D4', dur: 0.54, bell: true },
+            { note: 'D5', bass: null, dur: 0.18, bell: false },
+            { note: 'D5', bass: 'B4', dur: 0.36, bell: false },
+            { note: 'C5', bass: 'C4', dur: 0.36, bell: true },
+            { note: 'F5', bass: 'F4', dur: 1.05, bell: true },
+
+            { note: 'D6', bass: 'B4', dur: 0.36, bell: true },
+            { note: 'C6', bass: 'F4', dur: 0.54, bell: true },
+            { note: 'A5', bass: null, dur: 0.18, bell: false },
+            { note: 'A5', bass: 'A4', dur: 0.36, bell: false },
+            { note: 'F5', bass: null, dur: 0.36, bell: true },
+            { note: 'G5', bass: 'C4', dur: 0.54, bell: true },
+            { note: 'F5', bass: null, dur: 0.18, bell: false },
+            { note: 'G5', bass: 'E4', dur: 0.36, bell: false },
+            { note: 'D6', bass: null, dur: 0.36, bell: true },
+            { note: 'C6', bass: 'F4', dur: 0.54, bell: true },
+            { note: 'A5', bass: null, dur: 0.18, bell: false },
+            { note: 'A5', bass: 'A4', dur: 0.36, bell: false },
+            { note: 'C6', bass: 'F4', dur: 0.36, bell: true },
+            { note: 'D6', bass: 'B4', dur: 1.05, bell: true },
+
+            { note: 'D6', bass: 'B4', dur: 0.36, bell: true },
+            { note: 'C6', bass: 'F4', dur: 0.54, bell: true },
+            { note: 'A5', bass: null, dur: 0.18, bell: false },
+            { note: 'A5', bass: 'A4', dur: 0.36, bell: false },
+            { note: 'F5', bass: null, dur: 0.36, bell: true },
+            { note: 'G5', bass: 'C4', dur: 0.54, bell: true },
+            { note: 'F5', bass: null, dur: 0.18, bell: false },
+            { note: 'G5', bass: 'E4', dur: 0.36, bell: false },
+            { note: 'A5', bass: null, dur: 0.36, bell: true },
+            { note: 'F5', bass: 'D4', dur: 0.54, bell: true },
+            { note: 'D5', bass: null, dur: 0.18, bell: false },
+            { note: 'D5', bass: 'B4', dur: 0.36, bell: false },
+            { note: 'C5', bass: 'C4', dur: 0.36, bell: true },
+            { note: 'F5', bass: 'F4', dur: 1.15, bell: true }
+        ];
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playMusicBoxNote(freq, duration, volume = 0.13) {
+            if (!audioCtx || isMusicMuted) return;
+            const now = audioCtx.currentTime;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+
+            const overtone = audioCtx.createOscillator();
+            const overtoneGain = audioCtx.createGain();
+            overtone.type = 'triangle';
+            overtone.frequency.setValueAtTime(freq * 2, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + duration + 0.85);
+
+            overtoneGain.gain.setValueAtTime(0.001, now);
+            overtoneGain.gain.exponentialRampToValueAtTime(volume * 0.22, now + 0.01);
+            overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            overtone.connect(overtoneGain);
+            overtoneGain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration + 0.9);
+            overtone.start(now);
+            overtone.stop(now + 0.3);
+        }
+
+        function playSparkleChime() {
+            if (!audioCtx || isMusicMuted) return;
+            const now = audioCtx.currentTime;
+            const bellFreqs = [2637, 3136, 3520, 4186];
+
+            bellFreqs.forEach((f, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(f + Math.random() * 40, now + idx * 0.012);
+
+                gain.gain.setValueAtTime(0.0001, now + idx * 0.012);
+                gain.gain.exponentialRampToValueAtTime(0.013, now + idx * 0.012 + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.012 + 0.22);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + idx * 0.012);
+                osc.stop(now + idx * 0.012 + 0.25);
+            });
+        }
+
+        function scheduleNextNote() {
+            if (!isMusicPlaying) return;
+
+            const item = newYearMelody[currentNoteIndex];
+            if (item.note && NOTES[item.note]) {
+                playMusicBoxNote(NOTES[item.note], item.dur, 0.13);
+            }
+            if (item.bass && NOTES[item.bass]) {
+                playMusicBoxNote(NOTES[item.bass], item.dur * 1.4, 0.06);
+            }
+            if (item.bell) {
+                playSparkleChime();
+            }
+
+            currentNoteIndex = (currentNoteIndex + 1) % newYearMelody.length;
+            musicLoopTimer = setTimeout(scheduleNextNote, item.dur * 1000);
+        }
+
+        function startNewYearMusic() {
+            initAudioContext();
+            updateMusicUI();
+
+            if (audioCtx && audioCtx.state === 'running') {
+                soundPrompt.style.display = 'none';
+                if (!isMusicPlaying && !isMusicMuted) {
+                    isMusicPlaying = true;
+                    scheduleNextNote();
+                }
+            } else {
+                soundPrompt.style.display = 'block';
+            }
+        }
+
+        function enableMusicFromPrompt() {
+            initAudioContext();
+            isMusicMuted = false;
+            soundPrompt.style.display = 'none';
+            if (!isMusicPlaying) {
+                isMusicPlaying = true;
+                scheduleNextNote();
+            }
+            updateMusicUI();
+        }
+
+        function toggleMusic() {
+            initAudioContext();
+            soundPrompt.style.display = 'none';
+            isMusicMuted = !isMusicMuted;
+
+            if (!isMusicMuted && !isMusicPlaying) {
+                isMusicPlaying = true;
+                scheduleNextNote();
+            }
+            updateMusicUI();
+        }
+
+        function updateMusicUI() {
+            if (isMusicMuted) {
+                musicBtn.innerHTML = '🔇 ปิดเสียง';
+                musicBtn.style.opacity = '0.65';
+            } else {
+                musicBtn.innerHTML = '🎵 เปิดเพลง';
+                musicBtn.style.opacity = '1';
+            }
+        }
+
+        function unlockAudioOnFirstTouch() {
+            if (!audioCtx || audioCtx.state !== 'running') {
+                initAudioContext();
+                if (audioCtx && audioCtx.state === 'running') {
+                    soundPrompt.style.display = 'none';
+                    if (!isMusicPlaying && !isMusicMuted) {
+                        isMusicPlaying = true;
+                        scheduleNextNote();
+                    }
+                }
+            }
+        }
+        window.addEventListener('pointerdown', unlockAudioOnFirstTouch, { once: false });
+        window.addEventListener('touchstart', unlockAudioOnFirstTouch, { once: false });
+
+        // ==========================================
+        // 1. ระบบหน้าจอ & ฝนตัวอักษรพื้นหลัง
+        // ==========================================
+        function resize() {
+            width = matrixCanvas.width = particleCanvas.width = window.innerWidth;
+            height = matrixCanvas.height = particleCanvas.height = window.innerHeight;
+            
+            isMobile = Math.min(width, height) < 550;
+            initMatrix();
+
+            if (width > height && !hasStartedInLandscape) {
+                hasStartedInLandscape = true;
+                startSequence();
+                startNewYearMusic();
+            }
+        }
+
+        const rainText = "HAPPYNEWYEAR2027";
+        let fontSize = 12;
+        let columns = 0;
+        let drops = [];
+
+        function initMatrix() {
+            fontSize = isMobile ? 10 : 13;
+            columns = Math.floor(width / fontSize);
+            drops = [];
+            for (let i = 0; i < columns; i++) {
+                drops[i] = Math.random() * -80;
+            }
+        }
+
+        function drawMatrix() {
+            mCtx.fillStyle = 'rgba(5, 5, 5, 0.09)';
+            mCtx.fillRect(0, 0, width, height);
+
+            mCtx.font = `bold ${fontSize}px monospace`;
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = rainText[Math.floor(Math.random() * rainText.length)];
+                const isBright = Math.random() > 0.80;
+                
+                mCtx.fillStyle = isBright 
+                    ? 'rgba(255, 225, 240, 0.85)' 
+                    : 'rgba(255, 165, 205, 0.34)';
+
+                mCtx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i] += 0.5;
+            }
+        }
+
+        // ==========================================
+        // 2. ระบบอนุภาคประกอบเป็นข้อความ ตุ๊กตาหมีถือหัวใจ และหัวใจใหญ่
+        // ==========================================
+        let particles = [];
+        const numParticles = 6000;
+
+        function drawStarburst(ctx, x, y, radius, colorStr, alpha, isHighlight = false) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            const glowMult = isHighlight ? 2.15 : 1.7;
+            const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * glowMult);
+            grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+            grad.addColorStop(0.35, colorStr.replace('ALPHA', (alpha * 0.65).toFixed(2)));
+            grad.addColorStop(1, 'rgba(255, 180, 220, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 0, radius * glowMult, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, alpha * 1.1)})`;
+            ctx.lineWidth = isHighlight ? Math.max(0.75, radius * 0.2) : Math.max(0.5, radius * 0.16);
+            ctx.beginPath();
+            
+            const mainLen = radius * 2.0;
+            ctx.moveTo(-mainLen, 0);
+            ctx.lineTo(mainLen, 0);
+            ctx.moveTo(0, -mainLen);
+            ctx.lineTo(0, mainLen);
+
+            const diagLen = radius * 1.25;
+            ctx.moveTo(-diagLen, -diagLen);
+            ctx.lineTo(diagLen, diagLen);
+            ctx.moveTo(diagLen, -diagLen);
+            ctx.lineTo(-diagLen, diagLen);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * (width || 800);
+                this.y = Math.random() * (height || 400);
+                this.targetX = this.x;
+                this.targetY = this.y;
+                this.baseX = this.x;
+                this.baseY = this.y;
+                this.baseSize = Math.random() * 1.1 + 0.65;
+                this.targetColor = { r: 255, g: 185, b: 218 };
+                this.currentColor = { r: 255, g: 185, b: 218 };
+                this.ease = Math.random() * 0.018 + 0.015; 
+                this.alpha = 0;
+                this.targetAlpha = 0;
+                
+                this.isSparkleBear = false;
+                this.bearPartType = 'fill'; // 'outline' | 'fill' | 'heartOutline' | 'heartFill' | 'eye' | 'nose' | 'smile' | 'blush'
+                this.bearConjureOrder = 0;
+                this.justRevealedBoost = 0;
+                this.pulsePhase = Math.random() * Math.PI * 2;
+                this.pulseSpeed = 0.04 + Math.random() * 0.04;
+                this.twinkle = false;
+            }
+
+            update() {
+                if (this.isSparkleBear && isBearActive) {
+                    const isRevealed = bearBuildProgress >= this.bearConjureOrder;
+
+                    this.targetX = this.baseX;
+                    this.targetY = this.baseY;
+
+                    if (!isRevealed) {
+                        this.alpha = 0;
+                        this.targetAlpha = 0;
+                        this.x = this.targetX;
+                        this.y = this.targetY + 10;
+                        this.justRevealedBoost = 1.0;
+                    } else {
+                        if (this.justRevealedBoost > 0) {
+                            this.justRevealedBoost = Math.max(0, this.justRevealedBoost - 0.045);
+                        }
+                        let baseA = 0.34;
+                        if (this.bearPartType === 'eye' || this.bearPartType === 'nose' || this.bearPartType === 'smile') {
+                            baseA = 0.98;
+                        } else if (this.bearPartType === 'heartOutline') {
+                            baseA = 0.96;
+                        } else if (this.bearPartType === 'outline') {
+                            baseA = 0.88;
+                        } else if (this.bearPartType === 'heartFill' || this.bearPartType === 'blush') {
+                            baseA = 0.65;
+                        }
+                        this.targetAlpha = Math.min(1.0, baseA + this.justRevealedBoost * 0.42);
+                    }
+                }
+
+                this.x += (this.targetX - this.x) * this.ease;
+                this.y += (this.targetY - this.y) * this.ease;
+                this.alpha += (this.targetAlpha - this.alpha) * 0.15;
+
+                this.currentColor.r += (this.targetColor.r - this.currentColor.r) * 0.05;
+                this.currentColor.g += (this.targetColor.g - this.currentColor.g) * 0.05;
+                this.currentColor.b += (this.targetColor.b - this.currentColor.b) * 0.05;
+            }
+
+            draw() {
+                if (this.alpha <= 0.01) return;
+
+                if (this.isSparkleBear) {
+                    const pulse = (Math.sin(frameTime * this.pulseSpeed + this.pulsePhase) + 1) / 2;
+                    
+                    if (this.bearPartType === 'eye') {
+                        const eyeScale = 0.95 + pulse * 0.25 + this.justRevealedBoost * 0.4;
+                        const starRadius = (isMobile ? 2.15 : 2.85) * eyeScale;
+                        drawStarburst(pCtx, this.x, this.y, starRadius, `rgba(255, 250, 240, ALPHA)`, 1.0, true);
+                    } else if (this.bearPartType === 'nose' || this.bearPartType === 'smile') {
+                        const featScale = 0.85 + pulse * 0.20 + this.justRevealedBoost * 0.35;
+                        const starRadius = (isMobile ? 1.45 : 1.9) * featScale;
+                        drawStarburst(pCtx, this.x, this.y, starRadius, `rgba(255, 210, 230, ALPHA)`, 0.96, true);
+                    } else {
+                        const isBrightPart = (this.bearPartType === 'outline' || this.bearPartType === 'heartOutline');
+                        const scale = (isBrightPart ? 0.62 : 0.32) + pulse * 0.56 + this.justRevealedBoost * 0.50;
+                        const finalAlpha = Math.max(0.14, Math.min(1, this.alpha * (0.52 + pulse * 0.55)));
+                        const starRadius = (isMobile ? 1.45 : 1.92) * scale;
+
+                        const colorStr = `rgba(${Math.round(this.currentColor.r)}, ${Math.round(this.currentColor.g)}, ${Math.round(this.currentColor.b)}, ALPHA)`;
+                        drawStarburst(pCtx, this.x, this.y, starRadius, colorStr, finalAlpha, isBrightPart);
+                    }
+                } else {
+                    let finalAlpha = this.alpha;
+                    let twinkleScale = 1;
+
+                    if (this.twinkle) {
+                        const pulse = Math.sin(frameTime * 0.08 + this.pulsePhase);
+                        finalAlpha = Math.max(0.2, Math.min(1, this.alpha + pulse * 0.35));
+                        twinkleScale = 1 + pulse * 0.25;
+                    }
+
+                    const drawSize = (isMobile ? this.baseSize * 0.72 : this.baseSize * 1.15) * twinkleScale;
+                    pCtx.fillStyle = `rgba(${Math.round(this.currentColor.r)}, ${Math.round(this.currentColor.g)}, ${Math.round(this.currentColor.b)}, ${finalAlpha})`;
+                    pCtx.beginPath();
+                    pCtx.arc(this.x, this.y, drawSize, 0, Math.PI * 2);
+                    pCtx.fill();
+                }
+            }
+        }
+
+        for (let i = 0; i < numParticles; i++) {
+            particles.push(new Particle());
+        }
+
+        const offCanvas = document.createElement('canvas');
+        const offCtx = offCanvas.getContext('2d');
+
+        function getPinkAndWhiteColor() {
+            const isWhiteSparkle = Math.random() > 0.70;
+            if (isWhiteSparkle) {
+                return { r: 255, g: 248, b: 252 };
+            } else {
+                return { r: 255, g: 165 + Math.random() * 35, b: 205 + Math.random() * 25 };
+            }
+        }
+
+        function resetParticleSpecials(p) {
+            p.isSparkleBear = false;
+            p.bearPartType = 'fill';
+            p.bearConjureOrder = 0;
+            p.justRevealedBoost = 0;
+            p.twinkle = false;
+        }
+
+        function setTextTarget(lines, fontScale = 1, easeSpeed = 0.022, maxUsedRatio = 1.0) {
+            isBearActive = false;
+            offCanvas.width = width;
+            offCanvas.height = height;
+            offCtx.clearRect(0, 0, width, height);
+
+            const maxLineLength = Math.max(...lines.map(l => l.length));
+            const widthConstraint = (width * 0.84) / (maxLineLength * 0.56);
+            const heightConstraint = (height * 0.72) / lines.length;
+            const baseSize = Math.min(widthConstraint, heightConstraint) * fontScale;
+
+            offCtx.font = `900 ${baseSize}px 'Arial', sans-serif`;
+            offCtx.fillStyle = '#ffffff';
+            offCtx.textAlign = 'center';
+            offCtx.textBaseline = 'middle';
+
+            const lineHeight = baseSize * 1.12;
+            const totalHeight = lines.length * lineHeight;
+            const startY = (height - totalHeight) / 2 + lineHeight / 2;
+
+            lines.forEach((line, index) => {
+                offCtx.fillText(line, width / 2, startY + index * lineHeight);
+            });
+
+            const imgData = offCtx.getImageData(0, 0, width, height).data;
+            let targets = [];
+            const gap = isMobile ? 2.8 : 2.3;
+
+            for (let y = 0; y < height; y += gap) {
+                for (let x = 0; x < width; x += gap) {
+                    const index = (Math.floor(y) * width + Math.floor(x)) * 4;
+                    if (imgData[index + 3] > 128) {
+                        targets.push({ x, y });
+                    }
+                }
+            }
+
+            targets.sort(() => Math.random() - 0.5);
+
+            const deviceDensityScale = isMobile ? 0.55 : 1.0;
+            const maxParticlesToUse = Math.floor(numParticles * maxUsedRatio * deviceDensityScale);
+            const activeTargets = targets.slice(0, maxParticlesToUse);
+
+            particles.forEach((p, i) => {
+                resetParticleSpecials(p);
+                if (i < activeTargets.length) {
+                    p.targetX = activeTargets[i].x + (Math.random() - 0.5) * 0.8;
+                    p.targetY = activeTargets[i].y + (Math.random() - 0.5) * 0.8;
+                    p.targetAlpha = isMobile ? (Math.random() * 0.25 + 0.62) : (Math.random() * 0.25 + 0.75);
+                    p.targetColor = getPinkAndWhiteColor();
+                    p.ease = Math.random() * 0.014 + easeSpeed;
+                } else {
+                    p.targetX = Math.random() * width;
+                    p.targetY = Math.random() * height;
+                    p.targetAlpha = 0;
+                }
+            });
+        }
+
+        // ==========================================
+        // ฟังก์ชันสร้างตุ๊กตาหมีแฉกดาวถือหัวใจดวงใหญ่ & หน้าตายิ้มแย้มสดใส
+        // ==========================================
+        function setSparkleTeddyBearTarget() {
+            isBearActive = true;
+            bearBuildProgress = 0;
+
+            offCanvas.width = width;
+            offCanvas.height = height;
+            offCtx.clearRect(0, 0, width, height);
+
+            const cx = width / 2;
+            const headY = height * 0.21;
+            const R = height * 0.118;
+
+            // รหัสสีสำหรับสแกนแยกชิ้นส่วน:
+            // R=255, G=0,   B=0   -> เส้นขอบตัวหมี (outline)
+            // R=0,   G=255, B=0   -> พื้นที่ประกายด้านในตัวหมี (fill)
+            // R=0,   G=0,   B=255 -> เส้นขอบหัวใจที่หมีถือ (heartOutline)
+            // R=0,   G=255, B=255 -> พื้นที่ด้านในหัวใจที่หมีถือ (heartFill)
+            function drawBearPart(x, y, rx, ry, rot = 0) {
+                offCtx.save();
+                offCtx.translate(x, y);
+                offCtx.rotate(rot);
+
+                offCtx.fillStyle = 'rgb(0, 255, 0)';
+                offCtx.beginPath();
+                offCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                offCtx.fill();
+
+                offCtx.strokeStyle = 'rgb(255, 0, 0)';
+                offCtx.lineWidth = Math.max(2.0, R * 0.036);
+                offCtx.beginPath();
+                offCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                offCtx.stroke();
+
+                offCtx.restore();
+            }
+
+            const bodyY = headY + R * 1.62;
+            const footY = bodyY + R * 0.88;
+
+            // 1. หูกลมปุ๊กซ้าย-ขวา (ไม่มีหมวกแล้ว เห็นหูกลมเต็มใบชัดๆ)
+            drawBearPart(cx - R * 0.80, headY - R * 0.72, R * 0.38, R * 0.38);
+            drawBearPart(cx + R * 0.80, headY - R * 0.72, R * 0.38, R * 0.38);
+            drawBearPart(cx - R * 0.80, headY - R * 0.72, R * 0.19, R * 0.19);
+            drawBearPart(cx + R * 0.80, headY - R * 0.72, R * 0.19, R * 0.19);
+
+            // 2. ลำตัวอ้วนกลมนั่ง
+            drawBearPart(cx, bodyY, R * 1.18, R * 1.24);
+
+            // 3. ขาและฝ่าเท้า 2 ข้างยื่นมานั่งด้านหน้า
+            drawBearPart(cx - R * 0.86, footY, R * 0.46, R * 0.55, -0.15);
+            drawBearPart(cx + R * 0.86, footY, R * 0.46, R * 0.55, 0.15);
+            drawBearPart(cx - R * 0.86, footY + R * 0.04, R * 0.25, R * 0.32, -0.15);
+            drawBearPart(cx + R * 0.86, footY + R * 0.04, R * 0.25, R * 0.32, 0.15);
+
+            // 4. วาดหัวใจดวงใหญ่ตรงกลางอกที่หมีถือไว้ (เคลียร์พื้นหลังหัวใจก่อนเพื่อไม่ให้เส้นลำตัวซ้อนทับ)
+            const heldHeartY = bodyY + R * 0.14;
+            const hs = R * 0.78; // ขนาดความสูง/กว้างของหัวใจที่หมีถือ
+
+            function traceHeldHeartPath() {
+                offCtx.beginPath();
+                offCtx.moveTo(cx, heldHeartY - hs * 0.28);
+                offCtx.bezierCurveTo(
+                    cx - hs * 0.55, heldHeartY - hs * 0.95,
+                    cx - hs * 1.35, heldHeartY - hs * 0.15,
+                    cx, heldHeartY + hs * 0.78
+                );
+                offCtx.bezierCurveTo(
+                    cx + hs * 1.35, heldHeartY - hs * 0.15,
+                    cx + hs * 0.55, heldHeartY - hs * 0.95,
+                    cx, heldHeartY - hs * 0.28
+                );
+                offCtx.closePath();
+            }
+
+            // ล้างพื้นที่ด้านในหัวใจก่อนเพื่อให้หัวใจเด่นชัดไม่กลืนกับเส้นท้อง
+            offCtx.globalCompositeOperation = 'destination-out';
+            traceHeldHeartPath();
+            offCtx.fill();
+            offCtx.globalCompositeOperation = 'source-over';
+
+            // ลงสีพื้นในหัวใจ (สีฟ้า R=0, G=255, B=255) และเส้นขอบหัวใจ (สีน้ำเงิน R=0, G=0, B=255)
+            offCtx.fillStyle = 'rgb(0, 255, 255)';
+            traceHeldHeartPath();
+            offCtx.fill();
+
+            offCtx.strokeStyle = 'rgb(0, 0, 255)';
+            offCtx.lineWidth = Math.max(2.4, R * 0.045);
+            traceHeldHeartPath();
+            offCtx.stroke();
+
+            // 5. แขนซ้าย-ขวา โอบเข้ามาประคองด้านข้างของหัวใจอย่างน่ารัก
+            drawBearPart(cx - R * 0.95, bodyY + R * 0.05, R * 0.34, R * 0.58, -0.58);
+            drawBearPart(cx + R * 0.95, bodyY + R * 0.05, R * 0.34, R * 0.58, 0.58);
+
+            // 6. หัวกลมตุ๊กตาหมี
+            drawBearPart(cx, headY, R * 1.08, R * 0.96);
+
+            // 7. ปากและจมูกกลมตรงกลางช่วงล่างของใบหน้า (Muzzle)
+            const muzzleY = headY + R * 0.30;
+            drawBearPart(cx, muzzleY, R * 0.38, R * 0.27);
+
+            // 8. เคลียร์พื้นที่รอบดวงตา จมูก และรอยยิ้ม เพื่อไม่ให้อนุภาคอื่นมาเบียดจนกลืนกัน
+            const eyeOffsetX = R * 0.42;
+            const eyeY = headY - R * 0.05;
+            const noseY = headY + R * 0.15;
+
+            offCtx.globalCompositeOperation = 'destination-out';
+            offCtx.beginPath();
+            offCtx.arc(cx - eyeOffsetX, eyeY, R * 0.17, 0, Math.PI * 2);
+            offCtx.arc(cx + eyeOffsetX, eyeY, R * 0.17, 0, Math.PI * 2);
+            offCtx.ellipse(cx, noseY + R * 0.06, R * 0.18, R * 0.14, 0, 0, Math.PI * 2);
+            offCtx.fill();
+            offCtx.globalCompositeOperation = 'source-over';
+
+            // สแกนพิกัดโครงร่างตุ๊กตาหมีและหัวใจที่ถือ
+            const imgData = offCtx.getImageData(0, 0, width, height).data;
+            let outlineTargets = [];
+            let fillTargets = [];
+            let heartOutlineTargets = [];
+            let heartFillTargets = [];
+
+            const outlineStep = 4;
+            const heartStep = 4;
+            const fillStep = isMobile ? 7 : 6;
+
+            let minY = height;
+            let maxY = 0;
+
+            for (let y = 0; y < height; y += 2) {
+                for (let x = 0; x < width; x += 2) {
+                    const index = (Math.floor(y) * width + Math.floor(x)) * 4;
+                    const r = imgData[index];
+                    const g = imgData[index + 1];
+                    const b = imgData[index + 2];
+                    const a = imgData[index + 3];
+
+                    if (a > 128) {
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+
+                        if (b > 150 && g < 100 && (x % heartStep === 0 && y % heartStep === 0)) {
+                            heartOutlineTargets.push({ x, y, partType: 'heartOutline' });
+                        } else if (b > 150 && g > 150 && (x % fillStep === 0 && y % fillStep === 0)) {
+                            heartFillTargets.push({ x, y, partType: 'heartFill' });
+                        } else if (r > 150 && (x % outlineStep === 0 && y % outlineStep === 0)) {
+                            outlineTargets.push({ x, y, partType: 'outline' });
+                        } else if (g > 150 && (x % fillStep === 0 && y % fillStep === 0)) {
+                            fillTargets.push({ x, y, partType: 'fill' });
+                        }
+                    }
+                }
+            }
+
+            outlineTargets.sort(() => Math.random() - 0.5);
+            fillTargets.sort(() => Math.random() - 0.5);
+            heartOutlineTargets.sort(() => Math.random() - 0.5);
+            heartFillTargets.sort(() => Math.random() - 0.5);
+
+            // รายละเอียดใบหน้ายิ้มแย้มสดใสแบบสมมาตรเป๊ะๆ
+            const faceFeatureTargets = [
+                // ดวงตาซ้ายและขวา
+                { x: cx - eyeOffsetX, y: eyeY, partType: 'eye' },
+                { x: cx + eyeOffsetX, y: eyeY, partType: 'eye' },
+                // ประกายวิบวับในตา
+                { x: cx - eyeOffsetX - R * 0.04, y: eyeY - R * 0.04, partType: 'nose' },
+                { x: cx + eyeOffsetX - R * 0.04, y: eyeY - R * 0.04, partType: 'nose' },
+
+                // แก้มชมพูระเรื่อ 2 ข้าง
+                { x: cx - R * 0.62, y: headY + R * 0.16, partType: 'blush' },
+                { x: cx - R * 0.54, y: headY + R * 0.20, partType: 'blush' },
+                { x: cx + R * 0.62, y: headY + R * 0.16, partType: 'blush' },
+                { x: cx + R * 0.54, y: headY + R * 0.20, partType: 'blush' },
+
+                // จมูกมนตรงกลาง
+                { x: cx - R * 0.04, y: noseY - R * 0.015, partType: 'nose' },
+                { x: cx + R * 0.04, y: noseY - R * 0.015, partType: 'nose' },
+                { x: cx, y: noseY + R * 0.025, partType: 'nose' },
+
+                // เส้นแกนกลางใต้จมูก & รอยยิ้มโค้งหวานขึ้น 2 ข้าง
+                { x: cx, y: noseY + R * 0.08, partType: 'smile' },
+                { x: cx - R * 0.07, y: noseY + R * 0.125, partType: 'smile' },
+                { x: cx + R * 0.07, y: noseY + R * 0.125, partType: 'smile' },
+                { x: cx - R * 0.14, y: noseY + R * 0.105, partType: 'smile' },
+                { x: cx + R * 0.14, y: noseY + R * 0.105, partType: 'smile' },
+                { x: cx - R * 0.19, y: noseY + R * 0.065, partType: 'smile' },
+                { x: cx + R * 0.19, y: noseY + R * 0.065, partType: 'smile' }
+            ];
+
+            const maxOutline = isMobile ? 250 : 360;
+            const maxFill = isMobile ? 115 : 170;
+            const maxHeartOutline = isMobile ? 75 : 110;
+            const maxHeartFill = isMobile ? 45 : 65;
+
+            const allTargets = [
+                ...faceFeatureTargets,
+                ...heartOutlineTargets.slice(0, maxHeartOutline),
+                ...heartFillTargets.slice(0, maxHeartFill),
+                ...outlineTargets.slice(0, maxOutline),
+                ...fillTargets.slice(0, maxFill)
+            ];
+
+            const totalHeightSpan = Math.max(1, maxY - minY);
+            const spiralTurns = 5.5;
+
+            particles.forEach((p, i) => {
+                resetParticleSpecials(p);
+                if (i < allTargets.length) {
+                    const t = allTargets[i];
+                    p.isSparkleBear = true;
+                    p.bearPartType = t.partType;
+
+                    const isExactFace = (t.partType === 'eye' || t.partType === 'nose' || t.partType === 'smile');
+                    if (isExactFace) {
+                        p.baseX = t.x;
+                        p.baseY = t.y;
+                    } else {
+                        p.baseX = t.x + (Math.random() - 0.5) * 1.1;
+                        p.baseY = t.y + (Math.random() - 0.5) * 1.1;
+                    }
+                    p.targetX = p.baseX;
+                    p.targetY = p.baseY;
+
+                    // คำนวณลำดับการเสกเป็นเกลียวหมุนวนจากฐานเท้าล่างสุด (0.0) ไต่ขึ้นไปจนถึงยอดหู (1.0)
+                    const normX = (t.x - cx) / (R * 1.45);
+                    const depthCurve = Math.sqrt(Math.max(0, 1 - Math.min(1, normX * normX)));
+                    const fakeZ = depthCurve * (R * 0.62);
+
+                    const heightFromBottom = Math.max(0, Math.min(1, (maxY - t.y) / totalHeightSpan));
+                    const angleAroundCenter = Math.atan2(fakeZ, t.x - cx);
+                    const angleNorm = (angleAroundCenter + Math.PI) / (Math.PI * 2);
+
+                    const spiralStep = (heightFromBottom * spiralTurns + angleNorm) / (spiralTurns + 1);
+                    p.bearConjureOrder = Math.max(0, Math.min(1, spiralStep));
+
+                    // แยกโทนสีตามชิ้นส่วนให้น่ารักละมุน
+                    if (t.partType === 'eye') {
+                        p.targetColor = { r: 255, g: 252, b: 245 };
+                    } else if (t.partType === 'heartOutline') {
+                        p.targetColor = { r: 255, g: 115 + Math.random() * 25, b: 175 + Math.random() * 25 }; // ขอบหัวใจชมพูหวานสว่างเด่น
+                    } else if (t.partType === 'heartFill') {
+                        p.targetColor = { r: 255, g: 165 + Math.random() * 35, b: 210 + Math.random() * 30 }; // ประกายด้านในหัวใจ
+                    } else if (t.partType === 'blush') {
+                        p.targetColor = { r: 255, g: 120, b: 180 };
+                    } else if (t.partType === 'outline') {
+                        const isWarmWhite = Math.random() > 0.25;
+                        p.targetColor = isWarmWhite
+                            ? { r: 255, g: 250, b: 235 }
+                            : { r: 255, g: 195, b: 225 };
+                    } else {
+                        p.targetColor = { r: 255, g: 165 + Math.random() * 45, b: 210 + Math.random() * 35 };
+                    }
+
+                    p.ease = 0.14;
+                } else {
+                    p.alpha = 0;
+                    p.targetAlpha = 0;
+                }
+            });
+        }
+
+        // ==========================================
+        // ฟังก์ชันพิมพ์ข้อความปีใหม่ 2027 ทีละตัวอักษรในกล่องข้อความ
+        // ==========================================
+        let typingInterval = null;
+        const fullNewYearMessage = "˚ ༘♡ ⋆｡˚ 𝐇𝐚𝐩𝐩𝐲 𝐍𝐞𝐰 𝐘𝐞𝐚𝐫 𝟐𝟎𝟐𝟕 🥂✨\nสวัสดีปีใหม่นะที่รัก 🧸💖 ขอบคุณที่เป็นความสุขให้กันมาตลอดทั้งปีเลยนะ 🌷💫\nขอให้เธอมีความสุขมากๆ สุขภาพแข็งแรง น่ารักแบบนี้ตลอดไป 🎀☁️ และอยู่เป็นของขวัญที่ดีที่สุดในชีวิตเค้าแบบนี้ไปทุกๆ ปีเลยนะ 🎁💝\nรักเธอที่สุดเลย 🫶🏻✨ ⋆ ˚｡⋆୨♡୧⋆ ˚｡⋆";
+
+        function startTypingMessage(onCompleteCallback) {
+            clearInterval(typingInterval);
+            typedTextEl.innerHTML = '<span class="cursor"></span>';
+            messageBox.classList.add('visible');
+
+            const chars = Array.from(fullNewYearMessage);
+            let index = 0;
+
+            typingInterval = setInterval(() => {
+                if (index < chars.length) {
+                    const currentString = chars.slice(0, index + 1).join('');
+                    typedTextEl.innerHTML = currentString + '<span class="cursor"></span>';
+                    index++;
+                } else {
+                    clearInterval(typingInterval);
+                    typedTextEl.innerHTML = fullNewYearMessage;
+                    if (onCompleteCallback) onCompleteCallback();
+                }
+            }, 46);
+        }
+
+        function hideMessageBox() {
+            clearInterval(typingInterval);
+            messageBox.classList.remove('visible');
+        }
+
+        function scatterParticles() {
+            isBearActive = false;
+            particles.forEach(p => {
+                resetParticleSpecials(p);
+                const angle = Math.random() * Math.PI * 2;
+                const dist = Math.random() * Math.max(width, height) * 0.55;
+                p.targetX = width / 2 + Math.cos(angle) * dist;
+                p.targetY = height / 2 + Math.sin(angle) * dist;
+                p.targetAlpha = Math.random() * 0.35;
+                p.ease = 0.012;
+            });
+        }
+
+        let showInnerHeartText = false;
+        let innerTextAlpha = 0;
+
+        function setHeartTarget() {
+            isBearActive = false;
+            const heartScale = height * 0.025;
+            const centerX = width / 2;
+            const centerY = height / 2 - (height * 0.02);
+
+            const heartParticleLimit = isMobile ? numParticles * 0.42 : numParticles * 0.75;
+
+            particles.forEach((p, i) => {
+                resetParticleSpecials(p);
+                if (i < heartParticleLimit) {
+                    const t = Math.random() * Math.PI * 2;
+                    const r = Math.sqrt(Math.random()) * 0.35 + 0.65; 
+                    
+                    const hx = 16 * Math.pow(Math.sin(t), 3);
+                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+
+                    p.targetX = centerX + hx * heartScale * r + (Math.random() - 0.5) * 5;
+                    p.targetY = centerY + hy * heartScale * r + (Math.random() - 0.5) * 5;
+                    p.targetAlpha = isMobile ? (Math.random() * 0.35 + 0.52) : (Math.random() * 0.5 + 0.5);
+                    
+                    const isSparkleWhite = Math.random() > 0.80;
+                    if (isSparkleWhite) {
+                        p.targetColor = { r: 255, g: 248, b: 252 };
+                    } else {
+                        p.targetColor = { r: 255, g: 145 + Math.random() * 35, b: 195 + Math.random() * 25 };
+                    }
+                        
+                    p.ease = Math.random() * 0.018 + 0.014;
+                } else {
+                    p.targetAlpha = 0;
+                }
+            });
+
+            setTimeout(() => {
+                showInnerHeartText = true;
+            }, 1800);
+        }
+
+        function drawInnerHeartText() {
+            if (!showInnerHeartText) return;
+            if (innerTextAlpha < 1) innerTextAlpha += 0.012;
+
+            pCtx.save();
+            const fontSize = height * 0.075;
+            pCtx.font = `700 ${fontSize}px 'Arial', sans-serif`;
+            pCtx.fillStyle = `rgba(255, 240, 248, ${innerTextAlpha})`;
+            pCtx.textAlign = 'center';
+            pCtx.textBaseline = 'middle';
+            pCtx.shadowColor = 'rgba(255, 130, 185, 0.95)';
+            pCtx.shadowBlur = 16;
+
+            pCtx.fillText("LOVE YOU", width / 2, height / 2);
+            pCtx.restore();
+        }
+
+        // ==========================================
+        // 3. ลำดับเวลาการแสดงผลทั้งหมด
+        // ==========================================
+        let timeouts = [];
+
+        function clearAllTimeouts() {
+            timeouts.forEach(t => clearTimeout(t));
+            timeouts = [];
+        }
+
+        function handleReplay() {
+            enableMusicFromPrompt();
+            startSequence();
+        }
+
+        function startSequence() {
+            clearAllTimeouts();
+            hideMessageBox();
+            replayBtn.style.display = 'none';
+            showInnerHeartText = false;
+            innerTextAlpha = 0;
+            isBearActive = false;
+
+            particles.forEach(p => {
+                resetParticleSpecials(p);
+                p.x = Math.random() * width;
+                p.y = Math.random() * height;
+                p.alpha = 0;
+                p.targetAlpha = 0;
+            });
+
+            // วินาทีที่ 0.5: เลข 3
+            timeouts.push(setTimeout(() => {
+                setTextTarget(["3"], 0.85, 0.022, 0.45);
+            }, 500));
+
+            // วินาทีที่ 3.0: เลข 2
+            timeouts.push(setTimeout(() => {
+                setTextTarget(["2"], 0.85, 0.022, 0.45);
+            }, 3000));
+
+            // วินาทีที่ 5.5: เลข 1
+            timeouts.push(setTimeout(() => {
+                setTextTarget(["1"], 0.85, 0.022, 0.45);
+            }, 5500));
+
+            // วินาทีที่ 8.0: Happy New Year
+            timeouts.push(setTimeout(() => {
+                setTextTarget(["Happy", "New Year"], 0.92, 0.022, 1.0);
+            }, 8000));
+
+            // วินาทีที่ 13.0: MY LOVE
+            timeouts.push(setTimeout(() => {
+                setTextTarget(["MY", "LOVE"], 0.95, 0.022, 0.68);
+            }, 13000));
+
+            // วินาทีที่ 17.5: ฉากตุ๊กตาหมีแฉกดาวถือหัวใจ & หน้าตายิ้มแย้ม เสกเป็นเกลียวจากล่างขึ้นบน -> แล้วแสดงกล่องข้อความพิมพ์ทีละตัว
+            timeouts.push(setTimeout(() => {
+                setSparkleTeddyBearTarget();
+
+                timeouts.push(setTimeout(() => {
+                    startTypingMessage(() => {
+                        timeouts.push(setTimeout(() => {
+                            hideMessageBox();
+                            scatterParticles();
+
+                            timeouts.push(setTimeout(() => {
+                                setHeartTarget();
+
+                                timeouts.push(setTimeout(() => {
+                                    replayBtn.style.display = 'block';
+                                }, 4000));
+                            }, 1800));
+                        }, 3000));
+                    });
+                }, 4000));
+            }, 17500));
+        }
+
+        function animate() {
+            frameTime++;
+
+            if (isBearActive && bearBuildProgress < 1) {
+                bearBuildProgress = Math.min(1, bearBuildProgress + 0.006);
+            }
+
+            drawMatrix();
+
+            pCtx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            drawInnerHeartText();
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        animate();
+    </script>
+</body>
+</html>
